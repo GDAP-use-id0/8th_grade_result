@@ -1,14 +1,15 @@
 ---
-title: Streamlit Template Space
+title: 8th Grade Results
 emoji: 🚀
 colorFrom: red
 colorTo: red
 sdk: docker
 app_port: 8501
 tags:
-  - streamlit
+- streamlit
 pinned: false
 short_description: Streamlit template space
+license: openrail
 ---
 
 # Welcome to Streamlit!
