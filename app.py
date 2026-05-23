@@ -11,9 +11,12 @@ def load_data():
     # Load the CSV file
     df = pd.read_csv("student_data.csv")
     
-    # Clean 'Percentage' column (remove '%' and convert to float)
-    if df['Percentage'].dtype == 'object':
-        df['Percentage'] = df['Percentage'].str.replace('%', '').astype(float)
+    # Robustly clean the 'Percentage' column
+    # 1. Force it to be a string (just in case)
+    # 2. Replace the '%' sign
+    # 3. Convert to numeric (errors='coerce' will turn any completely broken text into NaN/blank)
+    df['Percentage'] = df['Percentage'].astype(str).str.replace('%', '', regex=False)
+    df['Percentage'] = pd.to_numeric(df['Percentage'], errors='coerce')
         
     return df
 
@@ -25,7 +28,7 @@ except FileNotFoundError:
 
 # --- MAIN DASHBOARD ---
 st.title("📊 Education Executive Summary")
-st.markdown("Overview of student performance, enrollment, and grade distribution across all districts.")
+# ... (rest of your app.py code remains exactly the same below this point)
 
 # Calculate KPIs
 total_students = df['Roll No'].nunique()
