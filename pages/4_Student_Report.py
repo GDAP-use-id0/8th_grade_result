@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd 
 import plotly.express as px
 import plotly.graph_objects as go
 
@@ -87,12 +88,13 @@ if search_roll:
         stud_scores = subjects_df[['Subject', 'Percentage']].copy()
         stud_scores['Type'] = 'Student'
         
-        # Combine
+        # This will now work perfectly because 'pandas' is imported
         comp_df = pd.concat([stud_scores, dist_avg])
         
         fig_comp = px.bar(comp_df, x='Subject', y='Percentage', color='Type', barmode='group',
                           color_discrete_map={'Student': '#8A9A5B', 'District Average': '#444444'},
                           template="plotly_dark")
+        fig_comp.update_layout(xaxis_title="", yaxis_title="Percentage")
         st.plotly_chart(fig_comp, use_container_width=True, config={'displayModeBar': False})
         
     st.markdown("### Raw Marks Breakdown")
