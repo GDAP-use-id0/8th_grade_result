@@ -3,8 +3,9 @@ title: 8th Grade Results
 emoji: 🚀
 colorFrom: red
 colorTo: red
-sdk: docker
+sdk: streamlit
 app_port: 8501
+app_path: app.py 
 tags:
 - streamlit
 pinned: false
