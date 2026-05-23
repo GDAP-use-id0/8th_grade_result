@@ -4,15 +4,37 @@ import plotly.express as px
 st.set_page_config(page_title="District Analysis", layout="wide")
 df = st.session_state.get('df')
 
-st.title("🗺️ District Performance Hub")
-
-selected_district = st.selectbox("Select a District", df['District Name'].unique())
-dist_df = df[df['District Name'] == selected_district]
-
-# Base color sequence for the Olive theme
 olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0']
 
-# --- Graph 1: Average Percentage by School (Bar Chart) ---
+st.title("🗺️ District Performance Hub")
+
+# --- NEW: GLOBAL DISTRICT COMPARISON ---
+st.header("🌍 Global District Comparison")
+col_g1, col_g2 = st.columns(2)
+
+with col_g1:
+    st.subheader("A. Average Score by District")
+    dist_avg_global = df[df['Subject'] != 'Total Marks'].groupby('District Name')['Percentage'].mean().reset_index().sort_values('Percentage', ascending=False)
+    fig_g1 = px.bar(dist_avg_global, x='District Name', y='Percentage',
+                    color_discrete_sequence=['#8A9A5B'], template="plotly_dark")
+    fig_g1.update_layout(xaxis_title="", yaxis_title="Average Percentage")
+    st.plotly_chart(fig_g1, use_container_width=True, config={'displayModeBar': False})
+
+with col_g2:
+    st.subheader("B. Score Distribution per District")
+    fig_g2 = px.box(df[df['Subject'] != 'Total Marks'], x='District Name', y='Percentage', color='District Name',
+                    color_discrete_sequence=olive_colors, template="plotly_dark")
+    fig_g2.update_layout(showlegend=False, xaxis_title="", yaxis_title="Percentage Spread")
+    st.plotly_chart(fig_g2, use_container_width=True, config={'displayModeBar': False})
+
+st.divider()
+
+# --- SPECIFIC DISTRICT ANALYSIS ---
+st.header("📍 Specific District Drill-Down")
+selected_district = st.selectbox("Select a District to Analyze Closely", df['District Name'].unique())
+dist_df = df[df['District Name'] == selected_district]
+
+# Graph 1: School Leaderboard (Bar Chart)
 st.subheader("1. School Leaderboard (Average %)")
 school_avg = dist_df[dist_df['Subject'] != 'Total Marks'].groupby('School')['Percentage'].mean().reset_index()
 school_avg = school_avg.sort_values('Percentage', ascending=True)
@@ -24,7 +46,7 @@ st.plotly_chart(fig_bar, use_container_width=True, config={'displayModeBar': Fal
 
 col1, col2 = st.columns(2)
 
-# --- Graph 2: Subject Performance Spread (Box Plot) ---
+# Graph 2: Subject Performance Spread (Box Plot)
 with col1:
     st.subheader("2. Subject Spread")
     subj_df = dist_df[dist_df['Subject'] != 'Total Marks']
@@ -33,7 +55,7 @@ with col1:
     fig_box.update_layout(showlegend=False)
     st.plotly_chart(fig_box, use_container_width=True, config={'displayModeBar': False})
 
-# --- Graph 3: Grade Distribution (Donut Chart) ---
+# Graph 3: Grade Distribution (Donut Chart)
 with col2:
     st.subheader("3. Overall Grade Distribution")
     grade_df = dist_df[dist_df['Subject'] == 'Total Marks'].dropna(subset=['Grade'])
