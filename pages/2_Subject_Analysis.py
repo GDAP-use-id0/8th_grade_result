@@ -2,6 +2,7 @@ import streamlit as st
 import plotly.express as px
 
 st.set_page_config(page_title="Subject Analysis", layout="wide")
+st.logo("gallup logo.png")
 df = st.session_state.get('df')
 olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0']
 
