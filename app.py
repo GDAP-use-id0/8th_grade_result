@@ -7,7 +7,7 @@ st.set_page_config(page_title="Grade 8 Edu-Analytics", page_icon="🎓", layout=
 # --- ADD LOGO TO SIDEBAR ---
 # use_container_width=True ensures the logo scales perfectly to fit the sidebar width
 try:
-    st.sidebar.image("gallup logo.png", use_container_width=True)
+    st.sidebar.image("Gallup logo.png", use_container_width=True)
 except FileNotFoundError:
     # This prevents the app from crashing if the logo hasn't uploaded yet
     st.sidebar.warning("Logo file not found.")
