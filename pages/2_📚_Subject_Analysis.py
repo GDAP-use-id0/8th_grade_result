@@ -5,6 +5,13 @@ st.set_page_config(page_title="Subject Analysis", layout="wide")
 st.logo("logo.png")
 df = st.session_state.get('df')
 olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0']
+st.markdown("""
+<style>
+    .card { background-color: #121212; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); text-align: center; margin-bottom: 20px; border-top: 4px solid #8A9A5B; }
+    .card-title { color: #A3C1AD; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
+    .card-value { color: #FFFFFF; font-size: 2.5rem; font-weight: 800; margin: 10px 0; }
+</style>
+""", unsafe_allow_html=True)
 
 st.title("📚 Subject Deep-Dive")
 
@@ -13,6 +20,20 @@ selected_subject = st.selectbox("Select a Subject", subjects)
 
 # Clean duplicates for accurate counts
 subj_df = df[df['Subject'] == selected_subject].drop_duplicates(subset=['Roll No'])
+
+# --- KPI CARDS ---
+s_students = len(subj_df)
+s_avg = subj_df['Percentage'].mean()
+top_dist_name = subj_df.groupby('District Name')['Percentage'].mean().idxmax()
+a_plus_count = len(subj_df[subj_df['Grade'] == 'A+'])
+
+c1, c2, c3, c4 = st.columns(4)
+c1.markdown(f'<div class="card"><div class="card-title">Students Tested</div><div class="card-value">{s_students:,}</div></div>', unsafe_allow_html=True)
+c2.markdown(f'<div class="card"><div class="card-title">Subject Avg</div><div class="card-value">{s_avg:.1f}%</div></div>', unsafe_allow_html=True)
+c3.markdown(f'<div class="card"><div class="card-title">Best District</div><div class="card-value" style="font-size:1.5rem;">{top_dist_name}</div></div>', unsafe_allow_html=True)
+c4.markdown(f'<div class="card"><div class="card-title">A+ Grades</div><div class="card-value">{a_plus_count:,}</div></div>', unsafe_allow_html=True)
+
+st.divider()
 
 # --- Graph 1: District Comparison ---
 st.subheader(f"1. Average {selected_subject} Score by District")
