@@ -1,12 +1,10 @@
 import streamlit as st
 import pandas as pd
-import pymongo
 
 # Set page configuration
 st.set_page_config(page_title="Grade 8 Edu-Analytics", page_icon="🎓", layout="wide", initial_sidebar_state="expanded")
-st.logo("logo.png")
 
-    
+st.logo("logo.png")
 
 # --- CUSTOM CSS FOR BLACK & OLIVE THEME ---
 st.markdown("""
@@ -25,43 +23,29 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
-
-@st.cache_data(ttl=600) # Cache the data for 10 minutes so it doesn't overload your DB on every click
+@st.cache_data
 def load_data():
-    # 1. Connect using the secure secret from Hugging Face
-    # If you choose not to use secrets, replace st.secrets["MONGO_URI"] with your actual string inside quotes
-    client = pymongo.MongoClient(st.secrets["MONGO_URI"])
+    df = pd.read_csv("student_data.csv")
     
-    db = client['EducationResults']
-    collection = db['EighthClass_2026']
-    
-    # 3. Pull the data and convert it to a Pandas DataFrame
-    data = list(collection.find())
-    # --- NEW SAFETY CATCH ---
-    if not data:
-        raise ValueError("Successfully connected to MongoDB, but the collection is empty! Please run the upload script.")
-        
-    df = pd.DataFrame(data)
-    
-    # MongoDB automatically adds an '_id' column; we drop it to keep the data clean
-    if '_id' in df.columns:
-        df = df.drop(columns=['_id'])
-        
-    # --- GLOBAL CLEANING ---
+    # --- GLOBAL DEDUPLICATION ---
+    # This guarantees we only have ONE entry per student per subject 
+    # (including one 'Total Marks' row per student) across the whole app.
     df = df.drop_duplicates(subset=['Roll No', 'Subject'], keep='first')
+    
     df['Percentage'] = df['Percentage'].astype(str).str.replace('%', '', regex=False)
     df['Percentage'] = pd.to_numeric(df['Percentage'], errors='coerce')
-    
     return df
 
 try:
     df = load_data()
-except Exception as e:
-    st.error(f"Failed to connect to Database: {e}")
+except FileNotFoundError:
+    st.error("Dataset not found. Please upload 'student_data.csv'.")
     st.stop()
 
+st.session_state['df'] = df
 
+# Rename the sidebar "App" to "Overview"
+st.sidebar.markdown("## 📊 Overview") 
 
 # --- HEADER ---
 st.title("🎓 Grade 8 Education Analytics Portal")
