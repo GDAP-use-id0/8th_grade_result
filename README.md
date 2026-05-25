@@ -5,7 +5,7 @@ colorFrom: red
 colorTo: red
 sdk: streamlit
 app_port: 8501
-app_path: 📊_Overview.py
+app_path: app.py
 tags:
 - streamlit
 pinned: false
