@@ -6,6 +6,13 @@ st.set_page_config(page_title="School Performance", layout="wide")
 st.logo("logo.png")
 df = st.session_state.get('df')
 olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0', '#556B2F']
+st.markdown("""
+<style>
+    .card { background-color: #121212; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); text-align: center; margin-bottom: 20px; border-top: 4px solid #8A9A5B; }
+    .card-title { color: #A3C1AD; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
+    .card-value { color: #FFFFFF; font-size: 2.5rem; font-weight: 800; margin: 10px 0; }
+</style>
+""", unsafe_allow_html=True)
 
 st.title("🏫 School Performance & Comparison")
 
@@ -16,6 +23,20 @@ dist_df = df[df['District Name'] == selected_district]
 # Clean duplicates for accurate tracking
 totals_df = dist_df[dist_df['Subject'] == 'Total Marks'].drop_duplicates(subset=['Roll No']).dropna(subset=['Grade'])
 subj_df = dist_df[dist_df['Subject'] != 'Total Marks'].drop_duplicates(subset=['Roll No', 'Subject'])
+
+# --- KPI CARDS ---
+sch_count = totals_df['School'].nunique()
+dist_avg = subj_df['Percentage'].mean()
+best_school = totals_df.groupby('School')['Percentage'].mean().idxmax()
+best_school_avg = totals_df.groupby('School')['Percentage'].mean().max()
+
+c1, c2, c3 = st.columns(3)
+c1.markdown(f'<div class="card"><div class="card-title">Schools in District</div><div class="card-value">{sch_count:,}</div></div>', unsafe_allow_html=True)
+c2.markdown(f'<div class="card"><div class="card-title">District Avg</div><div class="card-value">{dist_avg:.1f}%</div></div>', unsafe_allow_html=True)
+c3.markdown(f'<div class="card"><div class="card-title">Top School Avg</div><div class="card-value">{best_school_avg:.1f}%</div></div>', unsafe_allow_html=True)
+
+st.markdown(f"<p style='text-align:center; color:#A3C1AD; font-size:1.2rem;'>🏆 <b>Top School in {selected_district}:</b> {best_school}</p>", unsafe_allow_html=True)
+st.divider()
 
 # --- Graph 1: School Leaderboard (Bubble Chart) ---
 st.subheader(f"1. School Leaderboard in {selected_district}")
