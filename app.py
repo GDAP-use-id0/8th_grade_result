@@ -4,10 +4,18 @@ import pandas as pd
 # Set page configuration
 st.set_page_config(page_title="Grade 8 Edu-Analytics", page_icon="🎓", layout="wide", initial_sidebar_state="expanded")
 
+# --- ADD LOGO TO SIDEBAR ---
+# use_container_width=True ensures the logo scales perfectly to fit the sidebar width
+try:
+    st.sidebar.image("gallup logo.png", use_container_width=True)
+except FileNotFoundError:
+    # This prevents the app from crashing if the logo hasn't uploaded yet
+    st.sidebar.warning("Logo file not found.")
+    
+
 # --- CUSTOM CSS FOR BLACK & OLIVE THEME ---
 st.markdown("""
 <style>
-    /* Dark theme for metric cards */
     .card {
         background-color: #121212;
         border-radius: 10px;
@@ -15,7 +23,7 @@ st.markdown("""
         box-shadow: 0 4px 6px rgba(0,0,0,0.5);
         text-align: center;
         margin-bottom: 20px;
-        border-top: 4px solid #8A9A5B; /* Olive Green */
+        border-top: 4px solid #8A9A5B; 
     }
     .card-title { color: #A3C1AD; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
     .card-value { color: #FFFFFF; font-size: 2.5rem; font-weight: 800; margin: 10px 0; }
@@ -25,6 +33,12 @@ st.markdown("""
 @st.cache_data
 def load_data():
     df = pd.read_csv("student_data.csv")
+    
+    # --- GLOBAL DEDUPLICATION ---
+    # This guarantees we only have ONE entry per student per subject 
+    # (including one 'Total Marks' row per student) across the whole app.
+    df = df.drop_duplicates(subset=['Roll No', 'Subject'], keep='first')
+    
     df['Percentage'] = df['Percentage'].astype(str).str.replace('%', '', regex=False)
     df['Percentage'] = pd.to_numeric(df['Percentage'], errors='coerce')
     return df
@@ -36,6 +50,9 @@ except FileNotFoundError:
     st.stop()
 
 st.session_state['df'] = df
+
+# Rename the sidebar "App" to "Overview"
+st.sidebar.markdown("## 📊 Overview") 
 
 # --- HEADER ---
 st.title("🎓 Grade 8 Education Analytics Portal")
