@@ -1,13 +1,10 @@
 import streamlit as st
 import pandas as pd
-import pymongo
-import plotly.express as px
 
 # Set page configuration
 st.set_page_config(page_title="Grade 8 Edu-Analytics", page_icon="🎓", layout="wide", initial_sidebar_state="expanded")
 
 st.logo("logo.png")
-st.sidebar.markdown("## 📊 Overview") 
 
 # --- CUSTOM CSS FOR BLACK & OLIVE THEME ---
 st.markdown("""
@@ -26,45 +23,35 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Shared color palette
-olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0', '#556B2F']
-
-@st.cache_data(ttl=600)
+@st.cache_data
 def load_data():
-    client = pymongo.MongoClient(st.secrets["MONGO_URI"])
-    db = client["education_db"] 
-    collection = db["student_marks"]
+    df = pd.read_csv("student_data.csv")
     
-    data = list(collection.find())
-    
-    if not data:
-        raise ValueError("Successfully connected to MongoDB, but the collection is empty! Please run the upload script.")
-        
-    df = pd.DataFrame(data)
-    
-    if '_id' in df.columns:
-        df = df.drop(columns=['_id'])
-        
-    # Global Deduplication & Cleaning
+    # --- GLOBAL DEDUPLICATION ---
+    # This guarantees we only have ONE entry per student per subject 
+    # (including one 'Total Marks' row per student) across the whole app.
     df = df.drop_duplicates(subset=['Roll No', 'Subject'], keep='first')
+    
     df['Percentage'] = df['Percentage'].astype(str).str.replace('%', '', regex=False)
     df['Percentage'] = pd.to_numeric(df['Percentage'], errors='coerce')
-    
     return df
 
 try:
     df = load_data()
-except Exception as e:
-    st.error(f"Failed to load Data: {e}")
+except FileNotFoundError:
+    st.error("Dataset not found. Please upload 'student_data.csv'.")
     st.stop()
 
 st.session_state['df'] = df
+
+# Rename the sidebar "App" to "Overview"
+st.sidebar.markdown("## 📊 Overview") 
 
 # --- HEADER ---
 st.title("🎓 Grade 8 Education Analytics Portal")
 st.markdown("Welcome to the **Grade 8** interactive student performance dashboard. Use the sidebar to navigate through detailed district, subject, and individual student reports.")
 
-# --- DATASET OVERVIEW (Expander) ---
+# --- DATASET OVERVIEW ---
 with st.expander("📖 About the Grade 8 Dataset (Click to Expand)", expanded=False):
     st.markdown("""
     **Dataset Overview:**
@@ -74,6 +61,7 @@ with st.expander("📖 About the Grade 8 Dataset (Click to Expand)", expanded=Fa
     * **Academics:** Subject-wise breakdown (Urdu, English, Mathematics, Science) along with Total Marks.
     * **Scoring:** Max Marks, Obtained Marks, Percentage, and Final Grade.
     """)
+    st.dataframe(df.head(5), use_container_width=True)
 
 # --- KPI CARDS ---
 subject_df = df[df['Subject'] != 'Total Marks']
@@ -90,7 +78,7 @@ with col3:
 with col4:
     st.markdown(f'<div class="card"><div class="card-title">Global Average</div><div class="card-value">{avg_pct:.1f}%</div></div>', unsafe_allow_html=True)
 
-st.divider()
+st.markdown("<br><h4 style='text-align: center; color: #8A9A5B;'>👈 Select a module from the sidebar to view analytical charts.</h4>", unsafe_allow_html=True)
 
 # --- EXECUTIVE VISUALS ---
 st.header("Executive Summary")
