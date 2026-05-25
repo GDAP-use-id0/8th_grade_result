@@ -12,17 +12,19 @@ st.logo("logo.png")
 # --- CUSTOM CSS FOR BLACK & OLIVE THEME ---
 st.markdown("""
 <style>
-    .card {
-        background-color: #121212;
-        border-radius: 10px;
-        padding: 20px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.5);
-        text-align: center;
-        margin-bottom: 20px;
-        border-top: 4px solid #8A9A5B; 
-    }
+    /* Your existing card CSS */
+    .card { background-color: #121212; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); text-align: center; margin-bottom: 20px; border-top: 4px solid #8A9A5B; }
     .card-title { color: #A3C1AD; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
     .card-value { color: #FFFFFF; font-size: 2.5rem; font-weight: 800; margin: 10px 0; }
+    
+    /* NEW: Rename "App" to "Overview" in the sidebar */
+    [data-testid="stSidebarNav"] ul li:first-child a span:last-child {
+        font-size: 0px; /* Hides the original "App" text */
+    }
+    [data-testid="stSidebarNav"] ul li:first-child a span:last-child::before {
+        content: "📊 Overview"; /* Replaces it with your custom text and emoji */
+        font-size: 16px; /* Restores the font size */
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -46,9 +48,7 @@ except FileNotFoundError:
     st.stop()
 
 st.session_state['df'] = df
-
-# Rename the sidebar "App" to "Overview"
-st.sidebar.markdown("## 📊 Overview") 
+ 
 
 # --- HEADER ---
 st.title("🎓 Grade 8 Education Analytics Portal")
