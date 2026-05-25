@@ -6,27 +6,47 @@ st.logo("logo.png")
 
 df = st.session_state.get('df')
 olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0']
+st.markdown("""
+<style>
+    .card { background-color: #121212; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.5); text-align: center; margin-bottom: 20px; border-top: 4px solid #8A9A5B; }
+    .card-title { color: #A3C1AD; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
+    .card-value { color: #FFFFFF; font-size: 2.5rem; font-weight: 800; margin: 10px 0; }
+</style>
+""", unsafe_allow_html=True)
 
 st.title("🗺️ District Performance Hub")
 
 # Global Comparison
-with st.expander("🌍 View Global District Comparison", expanded=False):
-    col_g1, col_g2 = st.columns(2)
-    with col_g1:
-        dist_avg_global = df[df['Subject'] != 'Total Marks'].groupby('District Name')['Percentage'].mean().reset_index().sort_values('Percentage', ascending=False)
-        fig_g1 = px.bar(dist_avg_global, x='District Name', y='Percentage', color_discrete_sequence=['#8A9A5B'], template="plotly_dark", title="Average Score by District")
-        fig_g1.update_layout(xaxis_title="", yaxis_title="Average Percentage")
-        st.plotly_chart(fig_g1, use_container_width=True, config={'displayModeBar': False})
-    with col_g2:
-        fig_g2 = px.box(df[df['Subject'] != 'Total Marks'], x='District Name', y='Percentage', color='District Name', color_discrete_sequence=olive_colors, template="plotly_dark", title="Score Distribution per District")
-        fig_g2.update_layout(showlegend=False, xaxis_title="", yaxis_title="Percentage Spread")
-        st.plotly_chart(fig_g2, use_container_width=True, config={'displayModeBar': False})
+col_g1, col_g2 = st.columns(2)
+with col_g1:
+    dist_avg_global = df[df['Subject'] != 'Total Marks'].groupby('District Name')['Percentage'].mean().reset_index().sort_values('Percentage', ascending=False)
+    fig_g1 = px.bar(dist_avg_global, x='District Name', y='Percentage', color_discrete_sequence=['#8A9A5B'], template="plotly_dark", title="Average Score by District")
+    fig_g1.update_layout(xaxis_title="", yaxis_title="Average Percentage")
+    st.plotly_chart(fig_g1, use_container_width=True, config={'displayModeBar': False})
+with col_g2:
+    fig_g2 = px.box(df[df['Subject'] != 'Total Marks'], x='District Name', y='Percentage', color='District Name', color_discrete_sequence=olive_colors, template="plotly_dark", title="Score Distribution per District")
+    fig_g2.update_layout(showlegend=False, xaxis_title="", yaxis_title="Percentage Spread")
+    st.plotly_chart(fig_g2, use_container_width=True, config={'displayModeBar': False})
 
 st.divider()
 
 # Specific District
 selected_district = st.selectbox("📍 Select a District to Analyze Closely", df['District Name'].unique())
 dist_df = df[df['District Name'] == selected_district]
+
+# --- KPI CARDS ---
+d_students = dist_df['Roll No'].nunique()
+d_schools = dist_df['School'].nunique()
+d_avg = dist_df[dist_df['Subject'] != 'Total Marks']['Percentage'].mean()
+best_sub = dist_df[dist_df['Subject'] != 'Total Marks'].groupby('Subject')['Percentage'].mean().idxmax()
+
+c1, c2, c3, c4 = st.columns(4)
+c1.markdown(f'<div class="card"><div class="card-title">Students</div><div class="card-value">{d_students:,}</div></div>', unsafe_allow_html=True)
+c2.markdown(f'<div class="card"><div class="card-title">Schools</div><div class="card-value">{d_schools:,}</div></div>', unsafe_allow_html=True)
+c3.markdown(f'<div class="card"><div class="card-title">District Avg</div><div class="card-value">{d_avg:.1f}%</div></div>', unsafe_allow_html=True)
+c4.markdown(f'<div class="card"><div class="card-title">Top Subject</div><div class="card-value" style="font-size:1.8rem;">{best_sub}</div></div>', unsafe_allow_html=True)
+
+st.divider()
 
 col_a, col_b = st.columns(2)
 
