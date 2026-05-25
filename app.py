@@ -114,12 +114,38 @@ with col_v2:
     fig_top_dist.update_layout(yaxis={'categoryorder':'total ascending'}, xaxis_title="", yaxis_title="")
     st.plotly_chart(fig_top_dist, use_container_width=True, config={'displayModeBar': False})
 
-# Graph 3: The Sunburst
-st.subheader("Hierarchical Performance Spread")
-st.markdown("<span style='color:#A3C1AD; font-size:0.9em;'>Click on a District or School to zoom in. Click the center to zoom back out.</span>", unsafe_allow_html=True)
+st.divider()
 
-# We use the totals_df to show where grades are coming from geographically
-fig_sun = px.sunburst(totals_df, path=['District Name', 'School', 'Grade'], 
-                      color_discrete_sequence=olive_colors, template="plotly_dark")
-fig_sun.update_layout(height=600, margin=dict(t=10, l=10, r=10, b=10))
-st.plotly_chart(fig_sun, use_container_width=True, config={'displayModeBar': False})
+# --- NEW GRAPH 3 & 4: Hierarchical Breakdown Replacement ---
+st.header("Performance Breakdown")
+col_v3, col_v4 = st.columns(2)
+
+# Graph 3: District Grade Composition (100% Stacked Bar)
+with col_v3:
+    st.subheader("District Grade Quality")
+    st.markdown("<span style='color:#A3C1AD; font-size:0.9em;'>Proportion of final grades produced within each district.</span>", unsafe_allow_html=True)
+    
+    # Calculate 100% stacked percentages for accuracy
+    grade_counts = totals_df.groupby(['District Name', 'Grade']).size().reset_index(name='Count')
+    dist_totals = totals_df.groupby('District Name').size().reset_index(name='Total')
+    grade_dist = pd.merge(grade_counts, dist_totals, on='District Name')
+    grade_dist['Percentage_100'] = (grade_dist['Count'] / grade_dist['Total']) * 100
+    
+    fig_dist_grades = px.bar(grade_dist, x='District Name', y='Percentage_100', color='Grade',
+                             color_discrete_sequence=olive_colors, template="plotly_dark", barmode='stack')
+    fig_dist_grades.update_layout(height=450, yaxis_title="Percentage of Students (%)", xaxis_title="")
+    st.plotly_chart(fig_dist_grades, use_container_width=True, config={'displayModeBar': False})
+
+# Graph 4: Global Subject Strengths (Radar Chart)
+with col_v4:
+    st.subheader("Global Subject Averages")
+    st.markdown("<span style='color:#A3C1AD; font-size:0.9em;'>Overall student proficiency across the 4 core subjects.</span>", unsafe_allow_html=True)
+    
+    # Calculate global average for each subject
+    global_subj = df[df['Subject'] != 'Total Marks'].groupby('Subject')['Percentage'].mean().reset_index()
+    
+    fig_radar_global = px.line_polar(global_subj, r='Percentage', theta='Subject', line_close=True,
+                                     range_r=[0, 100], color_discrete_sequence=['#8A9A5B'], template="plotly_dark")
+    fig_radar_global.update_traces(fill='toself', opacity=0.7, line_shape='spline')
+    fig_radar_global.update_layout(height=450)
+    st.plotly_chart(fig_radar_global, use_container_width=True, config={'displayModeBar': False})
