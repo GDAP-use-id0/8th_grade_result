@@ -38,6 +38,10 @@ def load_data():
     
     # 3. Pull the data and convert it to a Pandas DataFrame
     data = list(collection.find())
+    # --- NEW SAFETY CATCH ---
+    if not data:
+        raise ValueError("Successfully connected to MongoDB, but the collection is empty! Please run the upload script.")
+        
     df = pd.DataFrame(data)
     
     # MongoDB automatically adds an '_id' column; we drop it to keep the data clean
