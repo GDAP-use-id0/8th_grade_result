@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.express as px
 
 st.set_page_config(page_title="School Performance", layout="wide")
+st.logo("logo.png")
 df = st.session_state.get('df')
 olive_colors = ['#8A9A5B', '#A3C1AD', '#4B5320', '#6B8E23', '#D0F0C0', '#556B2F']
 
